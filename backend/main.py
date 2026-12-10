@@ -250,7 +250,27 @@ def check_osv(packages):
                     else:
                         severity = "Low"
 
-                    break
+            severity = "High"
+
+for severity_data in vulnerability.get("severity", []):
+    if severity_data.get("type") == "CVSS_V3":
+        try:
+            score = float(
+                severity_data["score"].split("/")[0]
+            )
+        except (ValueError, IndexError):
+            score = 0
+
+        if score >= 9:
+            severity = "Critical"
+        elif score >= 7:
+            severity = "High"
+        elif score >= 4:
+            severity = "Medium"
+        else:
+            severity = "Low"
+
+        break
 
             findings.append(finding(
                 "Vulnerable dependency: " + package["name"],
